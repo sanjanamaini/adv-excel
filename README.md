@@ -1,32 +1,54 @@
-# Advanced Excel Coursework
+# A student dashboard's five written insights do not survive a statistics test
 
-A structured Advanced Excel course (July to November 2025): weekly assignments, pivot tables, charts, slicers, text-to-columns, and a final comprehensive assignment covering 17 topics, culminating in a KPI dashboard capstone.
+The capstone of an Advanced Excel course (July to November 2025) is a student-performance dashboard built on the course's 70-student practice dataset: four KPI cards, five pivot charts, four slicers and five written insights such as "MBA Department has the highest average marks". Each insight was later recomputed from the workbook's `Data` sheet and tested. None holds up at this size: the department gap behind that first insight appears by chance 43% of the time, and detecting even a 3-mark difference between two groups would take about 112 students per group.
 
-**At a glance**
+## The dashboard
 
-| | |
-|---|---|
-| **Question** | Do the five written insights of a student-performance dashboard survive a statistics test? |
-| **Data** | 70 students |
-| **Result** | Built the dashboard as an Advanced Excel capstone, then tested its insights with permutation tests: none held at 70 students, and about 112 per group would be needed to detect a 3-mark gap |
-| **Stack** | Excel (pivot tables, charts, slicers), Python for the tests |
+`StudentPerformanceDashboard_Sanjana_Maini.xlsx` has the raw rows on `Data`, five pivot tables on `Pivot_Tables` and the dashboard itself on `Dashboard`. The KPI cards are formulas over the data: average attendance, average marks, student count and placement rate. The charts show marks by department, grade by gender, placement rate by department, marks and attendance by course, and internship score by mentor, with the slicers on the same sheet. Each insight sits as a sentence beside its chart.
 
-## Capstone: Student Performance Dashboard
+## How the insights were tested
 
-**`StudentPerformanceDashboard_Sanjana_Maini.xlsx`**: the flagship piece. Built from a 70-student dataset (`Data` sheet), with:
+`notebooks/dashboard_insights_tested.py` reads the `Data` sheet, drops student names, and recomputes the number behind each sentence. A gap between group averages is tested by shuffling the group labels 10,000 times and counting how often a gap at least as large appears by chance. The A+ counts use Fisher's exact test and the placement counts a chi-squared test. The sample size comes from the standard two-group formula at 5% significance and 80% power.
 
-- 4 KPI cards (Average Attendance %, Overall Average Marks, Student Count, Placement %)
-- 5 pivot-table-driven charts (department-wise marks, gender-wise grade distribution, department-wise placement %, average marks & attendance by department, internship score by mentor)
-- Written insight callouts alongside the charts, e.g. "Accounting has the least average total marks but the highest attendance %"
+## What it found
 
-## Do the dashboard's insights survive a statistics test?
+"MBA Department has the highest average marks." True as arithmetic: MBA averages 81.3 against 79.9 for BBA and 78.4 for BCOM. A 2.9-mark spread between groups of 21 to 26 students is no evidence that MBA students do better.
 
-[`notebooks/dashboard_insights_tested.ipynb`](notebooks/dashboard_insights_tested.ipynb) re-computes each of the dashboard's five written insights from the `Data` sheet and tests it with a permutation or exact test. None survives as evidence: the department gap in marks (2.9 marks) appears by chance 43% of the time; the "equal" A+ counts (5 and 5) come from groups of 39 and 31 students; BCOM's lead in placements is partly its size (rates not distinguishable, p = 0.22); and the Accounting insight rests on three students, while attendance and marks are unrelated across all 70 (r = -0.02). Detecting even a 3-mark difference would need about 112 students per group. The lesson: on 70 rows, a dashboard should show sample sizes and uncertainty next to every ranking.
+"Mr. Nair gave the highest average internship score." His 8.7 comes from 10 students, and shuffled data produces a gap between mentors this wide 14% of the time. Suggestive at most.
 
-## Everything else
+"Equal number of male and female students have scored A+." The counts are equal, 5 and 5, but the groups are not: 39 women and 31 men, so the rates are 12.8% and 16.1%. That difference is itself well within chance (p = 0.74). The accurate sentence is that A+ rates are similar.
 
-Weekly graded assignments (`Saturday-Sanjana-Assignment *.xlsx`, `EXCEL SKRM/`), a pivot/chart/slicer exercise (`PiVot_chart_slicer_Assignment 10...xlsx`), a comprehensive 17-topic final assignment (`final asst_sanjana_saturday.xlsx`), and supporting sample datasets used across the course.
+"BCOM Department has highest number of placed students." BCOM places 15 of 26, partly because it is the largest department. Its rate of 57.7% is also the highest, against 34.8% for BBA and 38.1% for MBA, but the three rates cannot be told apart at this size (p = 0.22).
 
-## Tools
+"Accounting has the least average total marks but the highest attendance %." Accounting has three students. The 11 courses have a median of six students each, and across all 70 students attendance and marks are unrelated (r = -0.02), so one small course with high attendance and low marks is what chance produces.
 
-Microsoft Excel: pivot tables, PivotCharts, slicers, VLOOKUP/formulas, text-to-columns, conditional formatting.
+Total marks have a standard deviation of about 8, which is where the 112-per-group figure comes from. The dashboard's title also says 2023-24, while every row is from 2024-2025.
+
+## What it does not show
+
+The data is the course's practice dataset, not a real college's records, so the tests say what 70 rows can support and nothing about real departments, mentors or students.
+
+A difference that fails a test is not proof of no difference. At this size, a real gap of a few marks would also go undetected.
+
+## The rest of the coursework
+
+The repository also holds the weekly assignments (`Saturday-Sanjana-Assignment *.xlsx` and `EXCEL SKRM/`), a pivot chart and slicer exercise, a text-to-columns exercise, the 17-question final assignment (`final asst_sanjana_saturday.xlsx`), the statistics module's exercise notebook with its telecom dataset, and the sample data files the course supplied.
+
+## Run it
+
+```
+pip install pandas numpy scipy statsmodels openpyxl
+python notebooks/dashboard_insights_tested.py   # writes results/insights_tested.json
+```
+
+The workbooks open in Excel 2010 or later, which slicers need.
+
+## What is in here
+
+```
+StudentPerformanceDashboard_Sanjana_Maini.xlsx   the capstone: Data, Pivot_Tables, Dashboard
+notebooks/dashboard_insights_tested.py           the five tests (paired with the .ipynb)
+results/insights_tested.json                     every computed number quoted above
+final asst_sanjana_saturday.xlsx                 17-question final assignment
+Saturday-Sanjana-Assignment *.xlsx, EXCEL SKRM/  weekly assignments
+```
